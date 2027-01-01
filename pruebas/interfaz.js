@@ -6,7 +6,7 @@ await p.goto(U+'icon.svg');for(const s of[192,512]){await p.setViewportSize({wid
 await p.setViewportSize({width:390,height:844});er.length=0;
 await p.goto(U);await p.waitForTimeout(400);await p.screenshot({path:'/tmp/s1.png',fullPage:true});
 await p.click('text=Empezar');a.match(await p.textContent('#aErr'),/nombre/);
-await p.fill('#aNom','<b>Ana</b>');await p.fill('#aNac','2015-06-01');await p.fill('#aLim','8,5');await p.click('text=Empezar');
+await p.fill('#aNom','<b>Ana</b>');await p.fill('#aNac','2015-06-01');await p.fill('#aLim','8,5');await p.click('text=Empezar');await p.click('[data-act=ackOk]');
 await p.click('[data-add=com]');await p.fill('#gQ','arroz blanco');await p.click('[data-food]');await p.fill('#gG','120');a.match(await p.textContent('#gL'),/5,27/);a.match(await p.textContent('#gF'),/173 mg, según USDA/);await p.screenshot({path:'/tmp/s2.png'});await p.click('#gOk');
 a.equal(await p.textContent('#pN'),'3,23');
 await p.click('[data-add=cen]');a.ok(await p.isVisible('#gMine'));await p.click('[data-mode=food]');await p.fill('#gQ','Galleta <i>x');await p.fill('#gPer','6');await p.fill('#gG','100');await p.click('#gOk');a.equal(await p.textContent('#pN'),'9,23');a.match(await p.textContent('#dM'),/0,73 g por encima/);
@@ -22,7 +22,7 @@ await p.click('[data-tab=mis]');a.match(await p.textContent('#own'),/Pan especia
 const bk=await p.evaluate(()=>localStorage.getItem('mi-pku-v1'));
 await p.fill('#jRes','{"v":1}');await p.click('[data-act=restore]');a.match(await p.textContent('#rErr'),/no es una copia/);
 await p.click('[data-act=wipe]');await p.click('#kY');a.ok(await p.isVisible('#alta'));
-await p.click('[data-act=demo]');await p.waitForTimeout(700);await p.evaluate(()=>document.getElementById('toast').hidden=true);await p.screenshot({path:'/tmp/s3.png',fullPage:true});
+await p.click('[data-act=demo]');await p.click('[data-act=ackOk]');await p.waitForTimeout(700);await p.evaluate(()=>document.getElementById('toast').hidden=true);await p.screenshot({path:'/tmp/s3.png',fullPage:true});
 await p.click('[data-tab=cal]');await p.click('[data-act=mPrev]');await p.screenshot({path:'/tmp/s4.png',fullPage:true});
 await p.click('[data-tab=info]');await p.screenshot({path:'/tmp/s5.png',fullPage:true});
 
@@ -36,8 +36,8 @@ await p.click('[data-add=mer]');await p.screenshot({path:'/tmp/s12.png'});await 
 await p.click('[data-keep=des]');a.equal(await p.locator('#hL li').count(),2);await p.fill('#hN','Mi desayuno');await p.click('#fDish .pri');await p.click('[data-tab=mis]');a.match(await p.textContent('#mL'),/Mi desayuno/);
 await p.click('.dish:has-text("Mi desayuno") [data-dish]');await p.click('#hDel');a.doesNotMatch(await p.textContent('#mL'),/Mi desayuno/);
 await p.reload();await p.click('[data-tab=mis]');a.match(await p.textContent('#mL'),/Ensalada/);
-const v1=JSON.parse(bk);delete v1.saved;await p.evaluate(x=>localStorage.setItem('mi-pku-v1',x),JSON.stringify(v1));await p.reload();a.equal(await p.textContent('#pN'),'9,19');await p.click('[data-tab=mis]');a.match(await p.textContent('#mR'),/Arroz blanco cocido/);await p.click('[data-star] >> nth=0');a.ok(await p.isVisible('.dish'));
-await p.click('[data-tab=aj]');await p.fill('#jRes',JSON.stringify(v1));await p.click('[data-act=restore]');await p.click('#kY');a.equal(await p.textContent('#pN'),'9,19');
+const v1=JSON.parse(bk);delete v1.saved;delete v1.ack;await p.evaluate(x=>localStorage.setItem('mi-pku-v1',x),JSON.stringify(v1));await p.reload();await p.click('[data-act=ackOk]');a.equal(await p.textContent('#pN'),'9,19');await p.click('[data-tab=mis]');a.match(await p.textContent('#mR'),/Arroz blanco cocido/);await p.click('[data-star] >> nth=0');a.ok(await p.isVisible('.dish'));
+await p.click('[data-tab=aj]');await p.fill('#jRes',JSON.stringify(v1));await p.click('[data-act=restore]');await p.click('#kY');await p.click('[data-act=ackOk]');a.equal(await p.textContent('#pN'),'9,19');
 for(const w of[360,720]){await p.setViewportSize({width:w,height:800});for(const t of['hoy','mis','cal','info','aj']){await p.click(`[data-tab=${t}]`);a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),w+t)}}
 await p.emulateMedia({colorScheme:'dark'});await p.setViewportSize({width:390,height:844});await p.click('[data-tab=cal]');await p.screenshot({path:'/tmp/s6.png'});
 await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(500);await c.setOffline(true);await p.reload();a.ok(await p.isVisible('#app'));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mi PKU</title>
-<meta name="claude:search" content="Aplicación móvil en español para registrar la proteína diaria con fenilcetonuria (PKU). Se introduce el perfil y el límite diario, se apuntan alimentos por comida, se guardan las comidas habituales y se consultan el calendario y el total semanal. Incluye información general sobre la enfermedad. Colores berenjena y amarillo, con un plato que se va llenando. Diario de alimentos, contador de proteína.">
+<meta name="claude:search" content="Aplicación móvil en español para registrar la proteína diaria con fenilcetonuria (PKU). Se introduce el perfil y el límite diario, se apuntan alimentos por comida, se guardan las comidas habituales, se importa una lista en PDF y se consultan el calendario y el total semanal. Incluye información general sobre la enfermedad. Colores berenjena y amarillo, con un plato que se va llenando. Diario de alimentos, contador de proteína.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#43204f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -41,17 +41,18 @@
       </div></div>
       <div class="wrap sect stackv"><div class="stackv" id="meals"></div>
         <div class="card" id="cFor"><div class="row"><div><h3>Fórmula sin fenilalanina</h3><p class="hint">Va aparte, no suma al límite.</p></div><b id="fN"></b></div><div class="doses" id="doses" style="margin-top:10px"></div></div>
+        <p class="note">Los valores pueden tener errores. Compruébalos con la etiqueta o con la lista de tu médico.</p>
       </div>
     </section>
 
     <section id="v-mis" hidden>
       <div class="top"><div class="wrap"><h1>Mis comidas</h1><p>Lo que comes a menudo, listo para añadir.</p></div></div>
       <div class="wrap sect stackv">
-        <button class="pri" data-act="newDish">Crear una comida</button>
+        <button class="pri" data-act="newDish">Crear una comida</button><button class="sec" data-act="imp" style="min-height:52px">Importar la lista de mi médico</button>
         <div id="mSe"><label for="mQ">Buscar en tus comidas</label><input id="mQ" autocomplete="off"></div>
         <div class="stackv" id="mL"></div>
+        <div class="card meal" id="cOwn"><h2>Mi lista de alimentos</h2><p class="hint" id="oN"></p><div id="oS" style="margin-top:10px"><label for="oQ">Buscar en mi lista</label><input id="oQ" autocomplete="off"></div><ul id="own"></ul><button class="danger" id="oClr" data-act="clrOwn">Quitar la lista importada</button></div>
         <div class="card meal" id="cRec"><h2>Apuntado hace poco</h2><p class="hint">Guárdalo para tenerlo siempre a mano.</p><ul id="mR"></ul></div>
-        <div class="card meal" id="cOwn"><h2>Tus alimentos con etiqueta</h2><p class="hint">Salen también en el buscador.</p><ul id="own"></ul></div>
       </div>
     </section>
 
@@ -68,6 +69,7 @@
     <section id="v-info" hidden class="info">
       <div class="top"><div class="wrap"><h1>Sobre la PKU</h1><p>Información general. Tu equipo médico decide tu tratamiento.</p></div></div>
       <div class="wrap sect stackv">
+        <article class="card warn"><h2>Antes de usar la app</h2><p>Es una ayuda para llevar la cuenta y puede contener errores. Comprueba siempre la proteína con la etiqueta o con la lista de tu médico. No sustituye a tu equipo médico.</p></article>
         <article class="card"><h2>Qué es la fenilcetonuria</h2>
           <svg viewBox="0 0 640 210" style="width:100%;height:auto;display:block;margin:6px 0 10px" role="img" aria-label="La fenilalanina de las proteínas se transforma en tirosina gracias a una enzima. En la PKU ese paso falla y la fenilalanina se acumula."><g font-family="NunitoS,sans-serif" font-size="25" font-weight="700" text-anchor="middle"><rect x="4" y="30" width="230" height="74" rx="22" fill="#ffb627"/><text x="119" y="75" fill="#2f1538">Fenilalanina</text><path d="M246 67h56M352 67h44m-14-13 15 13-15 13" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/><path d="m308 47 38 40m0-40-38 40" stroke="var(--bad)" stroke-width="9" stroke-linecap="round"/><rect x="410" y="30" width="226" height="74" rx="22" fill="#4f9d4a"/><text x="523" y="75" fill="#fff" style="fill:#102a12">Tirosina</text><text x="327" y="142" fill="currentColor">La enzima PAH</text><text x="327" y="174" fill="currentColor">no funciona bien</text><text x="110" y="142" fill="currentColor">Se acumula</text><text x="110" y="174" fill="currentColor">en la sangre</text></g></svg>
           <p>Es una enfermedad hereditaria poco frecuente. El cuerpo no transforma bien la fenilalanina, un aminoácido presente en casi todas las proteínas. En exceso resulta tóxica para el cerebro.</p>
@@ -107,6 +109,18 @@
   </div></nav>
 </div>
 
+<dialog id="dAviso" aria-labelledby="vT"><div class="in"><h2 id="vT">Comprueba siempre la proteína</h2><p>Esta app es una ayuda para llevar la cuenta. Los valores son orientativos y pueden contener errores.</p><ul><li>Compara cada alimento con su etiqueta o con la lista de tu médico. Si no coinciden, no uses el valor de la app.</li><li>No cambies la dieta, la fórmula ni la medicación por lo que indique la app.</li><li>Si tienes dudas, pregunta a tu equipo médico.</li></ul><p class="hint">Es una versión de prueba. No es un producto sanitario ni la ha revisado un profesional.</p><button class="pri" data-act="ackOk">Lo he entendido</button></div></dialog>
+<dialog id="dImp" aria-labelledby="iT"><div class="in">
+  <div class="row"><h2 id="iT">Importar mi lista</h2><button type="button" class="sec" data-act="impNo">Cerrar</button></div>
+  <div id="iOne" class="stackv"><p>Elige el PDF con los alimentos y su proteína. Se lee en tu dispositivo y no se envía a ningún sitio.</p>
+    <div><label for="iFile">Archivo PDF</label><input id="iFile" type="file" accept="application/pdf,.pdf"></div><p id="iBusy" role="status" hidden>Leyendo el PDF…</p><p class="err" id="iErr" role="alert"></p>
+    <div><label for="iTxt">O pega aquí el texto de la lista</label><textarea id="iTxt" rows="5" placeholder="Arroz cocido  2,7"></textarea></div><button class="sec" data-act="impTxt">Leer el texto pegado</button></div>
+  <div id="iTwo" class="stackv" hidden><div class="stackv"><div><h3>1. Qué significa cada columna</h3><p class="hint">Compruébalo con la cabecera de tu PDF.</p></div><div id="iCols" class="stackv"></div><p class="err" id="iNeed" role="alert"></p></div>
+    <div id="iRev" class="stackv"><div><h3>2. Revisa los valores</h3><p class="hint">Proteína en gramos por 100 g de alimento. Puedes corregir el nombre y el número, o desmarcar una fila.</p></div><p class="err" id="iBad"></p><ul id="iRows"></ul>
+      <details id="iSk"><summary id="iSkN"></summary><pre id="iSkL"></pre></details>
+      <label class="chk"><input type="checkbox" id="iOk">He comparado los valores con mi lista</label><p class="err" id="iE2" role="alert"></p><button class="pri" id="iSave" data-act="saveImp"></button></div>
+    <button class="sec" data-act="impBack">Elegir otro archivo</button></div>
+</div></dialog>
 <dialog id="dDish" aria-labelledby="hT"><form id="fDish" novalidate>
   <div class="row"><h2 id="hT"></h2><button type="button" class="sec" data-act="dishNo">Cerrar</button></div>
   <div><label for="hN">Nombre</label><input id="hN" maxlength="60" autocomplete="off" placeholder="Arroz con verduras"></div>
@@ -125,6 +139,7 @@
   <div id="gMan" class="stackv"><div><label for="gN">Qué has comido</label><input id="gN" maxlength="60" autocomplete="off"></div><div><label for="gP">Proteína (g)</label><input id="gP" inputmode="decimal" autocomplete="off"></div></div>
   <div id="gEnd" class="stackv"><div class="calc row"><span id="gL"></span><span class="num" id="gC"></span></div>
   <p class="hint" id="gF"></p>
+  <p class="note">Los valores pueden tener errores. Compruébalos con la etiqueta o con la lista de tu médico.</p>
   <label class="chk" id="gKeep"><input type="checkbox" id="gK">Guardar también en Mis comidas</label>
   <p class="err" id="gE" role="alert"></p><button class="pri" id="gOk"></button><button type="button" class="danger" id="gDel" data-act="del">Eliminar</button></div>
 </form></dialog>
@@ -137,5 +152,5 @@
   <g transform="translate(44 196) rotate(28)"><path d="M0 0c-34-24-34-64 0-90 34 26 34 66 0 90z" fill="#7cc46c"/><path d="M0 0c34-24 34-64 0-90z" fill="#4f9d4a"/><path d="M0 8v-80" stroke="#2f6f37" stroke-width="3"/></g>
   <g transform="translate(352 176)"><path d="M-26 6c0-26 12-40 30-40s30 14 28 38c-2 22-14 34-30 34S-26 26-26 6z" fill="#ffd05a"/><path d="M4-34c18 0 30 14 28 38-2 22-14 34-30 34 14-20 16-52 2-72z" fill="#f2a81d"/><path d="M4-34c-2-8 2-14 8-18" stroke="#2f6f37" stroke-width="5" fill="none" stroke-linecap="round"/></g>
 </g></defs></svg>
-<script src="calc.js"></script><script src="data.js"></script><script src="app.js"></script>
+<script src="calc.js"></script><script src="data.js"></script><script src="importar.js"></script><script src="app.js"></script>
 </body></html>
