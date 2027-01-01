@@ -340,8 +340,9 @@ $('fAj').onsubmit = e => { e.preventDefault(); const p = profile('j'); if (!p) r
 document.addEventListener('visibilitychange', () => { const t = today(); if (!document.hidden && t !== known) { if (day === known) day = t; known = t; if (S && !$('dlg').open) render(); } });
 if ('serviceWorker' in navigator && self === top && location.protocol.startsWith('http')) {
   const had = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && S && !document.querySelector('dialog[open]')) location.reload(); });
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && S && !document.querySelector('dialog[open], input:focus, textarea:focus')) location.reload(); });
+  // Busca versión nueva al abrir la app y cada vez que se vuelve a ella
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); })).catch(() => {});
 }
 S = load(); render();
 }
