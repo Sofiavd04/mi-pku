@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mi PKU</title>
-<meta name="claude:search" content="Aplicación móvil en español para registrar la proteína diaria con fenilcetonuria (PKU). Se introduce el perfil y el límite diario, se apuntan alimentos por comida y se consultan el calendario y el total semanal. Incluye información general sobre la enfermedad. Colores berenjena y amarillo, con un plato que se va llenando. Diario de alimentos, contador de proteína.">
+<meta name="claude:search" content="Aplicación móvil en español para registrar la proteína diaria con fenilcetonuria (PKU). Se introduce el perfil y el límite diario, se apuntan alimentos por comida, se guardan las comidas habituales y se consultan el calendario y el total semanal. Incluye información general sobre la enfermedad. Colores berenjena y amarillo, con un plato que se va llenando. Diario de alimentos, contador de proteína.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#43204f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -41,6 +41,17 @@
       </div></div>
       <div class="wrap sect stackv"><div class="stackv" id="meals"></div>
         <div class="card" id="cFor"><div class="row"><div><h3>Fórmula sin fenilalanina</h3><p class="hint">Va aparte, no suma al límite.</p></div><b id="fN"></b></div><div class="doses" id="doses" style="margin-top:10px"></div></div>
+      </div>
+    </section>
+
+    <section id="v-mis" hidden>
+      <div class="top"><div class="wrap"><h1>Mis comidas</h1><p>Lo que comes a menudo, listo para añadir.</p></div></div>
+      <div class="wrap sect stackv">
+        <button class="pri" data-act="newDish">Crear una comida</button>
+        <div id="mSe"><label for="mQ">Buscar en tus comidas</label><input id="mQ" autocomplete="off"></div>
+        <div class="stackv" id="mL"></div>
+        <div class="card meal" id="cRec"><h2>Apuntado hace poco</h2><p class="hint">Guárdalo para tenerlo siempre a mano.</p><ul id="mR"></ul></div>
+        <div class="card meal" id="cOwn"><h2>Tus alimentos con etiqueta</h2><p class="hint">Salen también en el buscador.</p><ul id="own"></ul></div>
       </div>
     </section>
 
@@ -82,7 +93,6 @@
           <div><label for="jLim">Proteína permitida al día (g)</label><input id="jLim" inputmode="decimal" autocomplete="off"><p class="hint">El cambio se aplica desde hoy. Los días anteriores conservan su límite.</p></div>
           <div class="two"><div><label for="jCom">Comidas al día</label><select id="jCom"><option>3</option><option>4</option><option>5</option><option>6</option></select></div><div><label for="jFor">Tomas de fórmula</label><select id="jFor"><option value="0">Ninguna</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></div>
           <p class="err" id="jErr" role="alert"></p><button class="pri">Guardar cambios</button></form>
-        <div class="card meal" id="cOwn"><h2>Tus alimentos</h2><ul id="own"></ul></div>
         <div class="card stackv"><h2>Copia de seguridad</h2><p>Copia el texto y guárdalo en un lugar privado, porque contiene tus datos de salud. Para recuperarlo, pégalo abajo.</p><button class="sec" data-act="copy">Copiar mis datos</button><div><label for="jRes">Recuperar una copia</label><textarea id="jRes" rows="3"></textarea></div><p class="err" id="rErr" role="alert"></p><button class="sec" data-act="restore">Recuperar y sustituir lo actual</button></div>
         <div class="card stackv"><h2>Borrar todo</h2><p>Elimina el perfil y todas las comidas de este dispositivo.</p><button class="danger sec" data-act="wipe">Borrar mis datos</button></div>
       </div>
@@ -90,22 +100,33 @@
   </main>
   <nav class="tabs" aria-label="Secciones"><div>
     <button data-tab="hoy"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Día</button>
+    <button data-tab="mis"><svg viewBox="0 0 24 24"><path d="M6 2v8M3 2v5a3 3 0 0 0 6 0V2M6 10v12M17 2c-3 1-4 5-4 11h4zM17 13v9"/></svg>Comidas</button>
     <button data-tab="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>Calendario</button>
-    <button data-tab="info"><svg viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>Información</button>
+    <button data-tab="info"><svg viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>Sobre PKU</button>
     <button data-tab="aj"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Perfil</button>
   </div></nav>
 </div>
 
+<dialog id="dDish" aria-labelledby="hT"><form id="fDish" novalidate>
+  <div class="row"><h2 id="hT"></h2><button type="button" class="sec" data-act="dishNo">Cerrar</button></div>
+  <div><label for="hN">Nombre</label><input id="hN" maxlength="60" autocomplete="off" placeholder="Arroz con verduras"></div>
+  <div class="card meal"><h3>Alimentos</h3><ul id="hL"></ul><button type="button" class="sec" data-act="addItem" style="width:100%;margin-top:10px">+ Añadir alimento</button></div>
+  <div class="calc row"><span>Proteína de la comida</span><span class="num" id="hC"></span></div>
+  <p class="err" id="hE" role="alert"></p><button class="pri">Guardar comida</button><button type="button" class="danger" id="hDel" data-act="delDish">Eliminar comida</button>
+</form></dialog>
+<dialog id="dPick" aria-labelledby="pT"><div class="in"><h2 id="pT"></h2><p>¿En qué momento de hoy la añades?</p><div class="two" id="pB"></div><button class="danger" data-act="pickNo">Cancelar</button></div></dialog>
 <dialog id="dlg" aria-labelledby="gT"><form id="fAdd" novalidate>
   <div class="row"><h2 id="gT"></h2><button type="button" class="sec" data-act="close">Cerrar</button></div>
-  <div class="seg" id="seg"><button type="button" data-mode="food">Buscar alimento</button><button type="button" data-mode="man">Escribir gramos</button></div>
-  <div id="gFood" class="stackv"><div><label for="gQ">Alimento</label><input id="gQ" autocomplete="off" placeholder="Arroz, manzana…"></div><div class="res" id="gRes"></div><button type="button" class="sec" id="gLab" data-act="label">Añadir otro alimento con su etiqueta</button>
+  <div class="seg" id="seg"><button type="button" data-mode="mine">Mis comidas</button><button type="button" data-mode="food">Buscar</button><button type="button" data-mode="man">A mano</button></div>
+  <div id="gMine" class="stackv"></div>
+  <div id="gFood" class="stackv"><div><label for="gQ">Alimento</label><input id="gQ" autocomplete="off" placeholder="Arroz, manzana…"></div><div class="chips" id="gCat" role="group" aria-label="Grupos de alimentos"></div><div class="res" id="gRes"></div><button type="button" class="sec" id="gLab" data-act="label">Añadir otro alimento con su etiqueta</button>
     <div id="gNew" class="stackv" hidden><p class="hint">Copia el dato de la etiqueta. El alimento quedará guardado para otras veces.</p><div><label for="gPer">Proteína por 100 g</label><input id="gPer" inputmode="decimal" autocomplete="off"></div></div>
     <div id="gW"><label for="gG">Cantidad servida (g)</label><input id="gG" inputmode="decimal" autocomplete="off"></div></div>
   <div id="gMan" class="stackv"><div><label for="gN">Qué has comido</label><input id="gN" maxlength="60" autocomplete="off"></div><div><label for="gP">Proteína (g)</label><input id="gP" inputmode="decimal" autocomplete="off"></div></div>
-  <div class="calc row"><span id="gL"></span><span class="num" id="gC"></span></div>
+  <div id="gEnd" class="stackv"><div class="calc row"><span id="gL"></span><span class="num" id="gC"></span></div>
   <p class="hint" id="gF"></p>
-  <p class="err" id="gE" role="alert"></p><button class="pri" id="gOk"></button><button type="button" class="danger" id="gDel" data-act="del">Eliminar</button>
+  <label class="chk" id="gKeep"><input type="checkbox" id="gK">Guardar también en Mis comidas</label>
+  <p class="err" id="gE" role="alert"></p><button class="pri" id="gOk"></button><button type="button" class="danger" id="gDel" data-act="del">Eliminar</button></div>
 </form></dialog>
 <dialog id="ask" aria-labelledby="kT"><div class="in"><h2 id="kT"></h2><p id="kP"></p><button class="pri" id="kY"></button><button class="sec" data-act="askNo">Cancelar</button></div></dialog>
 <div class="toast" id="toast" role="status" hidden><span id="tT"></span><button id="tU">Deshacer</button></div>

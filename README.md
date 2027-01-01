@@ -16,7 +16,7 @@ Después, abre http://localhost:8123. No hay que compilar nada.
 | --- | --- |
 | `calc.js` | Cálculos de proteína, semanas y límites |
 | `data.js` | Alimentos, generado con `herramientas/alimentos.py` |
-| `app.js` | Pantallas y guardado |
+| `app.js` | Pantallas, comidas guardadas y almacenamiento |
 | `sw.js` | Uso sin conexión. Cambia el nombre de la caché en cada versión |
 
 Pruebas: `node pruebas/calculos.js` y, con Playwright y el servidor local en marcha, `node pruebas/interfaz.js`.
